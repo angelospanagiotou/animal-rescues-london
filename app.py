@@ -33,6 +33,9 @@ else:
 try:
     with st.spinner('Loading incidents…'):
         all_df = get_data(source)
+        # Merge inconsistent capitalization in the published source (e.g. Cat/cat, BARNET/Barnet).
+        for field in ('animal', 'borough'):
+            all_df[field] = all_df[field].astype('string').str.strip().str.casefold().str.title()
 except Exception as exc:
     st.error('Could not load the CSV: ' + str(exc))
     st.stop()
@@ -56,21 +59,60 @@ with st.sidebar:
     st.caption('Changes to these filters update all figures and the map.')
     st.markdown(f'[Original data: London Datastore]({SOURCE})')
 
-filtered = all_df.loc[all_df['year'].between(years[0], years[1]) & all_df['animal'].isin(animals) & all_df['borough'].isin(boroughs)].copy()
-if filtered.empty:
+base_filtered = all_df.loc[all_df['year'].between(years[0], years[1]) & all_df['animal'].isin(animals) & all_df['borough'].isin(boroughs)].copy()
+if base_filtered.empty:
     st.info('No incidents match the current filters. Adjust the year, animal, or borough selection.')
     st.stop()
 
-c1, c2, c3, c4 = st.columns(4)
-c1.metric('Rescue incidents', f'{len(filtered):,}')
-c2.metric('Boroughs represented', f'{filtered["borough"].nunique():,}')
-top_type = filtered['animal'].value_counts().index[0]
-c3.metric('Most frequent animal type', top_type)
-c4.metric('Incidents with map coordinates', f'{filtered["latitude"].notna().mean():.0%}')
-
+# ECharts supports native pie slice selection; this selection drives all other visualizations.
+# Place the metrics container before the two columns so its metrics appear above the map.
+metrics_container = st.container()
 left, right = st.columns([1.8, 1], gap='large')
 colors = px.colors.qualitative.Alphabet + px.colors.qualitative.Dark24
 animal_colors = {animal: colors[i % len(colors)] for i, animal in enumerate(all_animal)}
+
+with right:
+    st.subheader('Rescues by animal type')
+    animal_counts = base_filtered['animal'].value_counts().rename_axis('Animal').reset_index(name='Incidents')
+    chart_names = animal_counts['Animal'].tolist()
+    spec = {
+        'tooltip': {'trigger': 'item', 'formatter': '{b}: {c} incidents ({d}%)'},
+        'color': [animal_colors[name] for name in chart_names],
+        'series': [{
+            'name': 'Animal rescues',
+            'type': 'pie',
+            'radius': ['43%', '71%'],
+            'center': ['50%', '45%'],
+            'selectedMode': 'single',
+            'selectedOffset': 9,
+            'data': [{'name': row.Animal, 'value': int(row.Incidents)} for row in animal_counts.itertuples(index=False)],
+            'label': {'show': False},
+            'emphasis': {'scale': True},
+            'itemStyle': {'borderWidth': 1, 'borderColor': '#ffffff'},
+        }],
+        'legend': {'type': 'scroll', 'orient': 'horizontal', 'bottom': 0, 'left': 'center', 'top': '85%'},
+    }
+    selection = st.echarts_chart(spec, key='animal_donut_crossfilter', on_select='rerun', height=480)
+    selected_indices = [
+        i for group in selection.selection.selected
+        if group['series_index'] == 0
+        for i in group['data_indices']
+    ]
+    chosen_animal = chart_names[selected_indices[0]] if selected_indices and 0 <= selected_indices[0] < len(chart_names) else None
+    if chosen_animal:
+        st.caption(f'Filtering the map and all statistics by **{chosen_animal}**. Double-click the chart to clear.')
+    else:
+        st.caption('Click a **slice** to filter the map and statistics. Double-click to clear. The legend only changes chart visibility.')
+
+filtered = base_filtered.loc[base_filtered['animal'].eq(chosen_animal)].copy() if chosen_animal else base_filtered
+
+with metrics_container:
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric('Rescue incidents', f'{len(filtered):,}')
+    c2.metric('Boroughs represented', f'{filtered["borough"].nunique():,}')
+    top_type = filtered['animal'].value_counts().index[0] if not filtered.empty else '—'
+    c3.metric('Most frequent animal type', top_type)
+    c4.metric('Incidents with map coordinates', f'{filtered["latitude"].notna().mean():.0%}' if not filtered.empty else '—')
 
 with left:
     st.subheader('Where did animal rescues occur?')
@@ -85,12 +127,6 @@ with left:
     else:
         st.info('No coordinates are available for the selected incidents.')
     st.caption('Markers represent incident locations. Where original latitude/longitude was missing, approximate locations were derived from the source’s rounded British National Grid coordinates (roughly 100-metre precision). These are not exact incident addresses or counts of animals.')
-with right:
-    st.subheader('Rescues by animal type')
-    animal_counts = filtered['animal'].value_counts().rename_axis('Animal').reset_index(name='Incidents')
-    fig_pie = px.pie(animal_counts, values='Incidents', names='Animal', hole=.50, color='Animal', color_discrete_map=animal_colors)
-    fig_pie.update_layout(margin=dict(l=5,r=5,t=10,b=0), height=480, legend=dict(orientation='h', yanchor='top', y=-.12))
-    st.plotly_chart(fig_pie, use_container_width=True)
 
 below_left, below_right = st.columns([1.8, 1], gap='large')
 with below_left:
