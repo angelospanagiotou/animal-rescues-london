@@ -50,7 +50,16 @@ def prepare_data(df: pd.DataFrame) -> pd.DataFrame:
     df['animal'] = df[animal_col].astype('string').str.strip().fillna('Unknown').replace('', 'Unknown')
     df['borough'] = df[borough_col].astype('string').str.strip().fillna('Not recorded').replace('', 'Not recorded')
     if date_col:
-        df['incident_date'] = pd.to_datetime(df[date_col], errors='coerce', dayfirst=True)
+        # The portfolio CSV contains ISO (YYYY-MM-DD) dates. Pandas' inferred
+        # dayfirst=True format wrongly discarded many valid dates (days 13-31).
+        # Parse ISO first, then support day-first dates from the original source.
+        raw_dates = df[date_col]
+        df['incident_date'] = pd.to_datetime(raw_dates, errors='coerce', format='ISO8601')
+        missing_dates = df['incident_date'].isna() & raw_dates.notna()
+        if missing_dates.any():
+            df.loc[missing_dates, 'incident_date'] = pd.to_datetime(
+                raw_dates.loc[missing_dates], errors='coerce', format='mixed', dayfirst=True
+            )
     else:
         df['incident_date'] = pd.NaT
     df['year'] = df['incident_date'].dt.year.astype('Int64')
