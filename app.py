@@ -69,6 +69,56 @@ h3 { font-size:1.12rem !important; font-weight:690 !important; }
                      border-radius:7px; background:#F2F7EE; color:#2E4B41; font-size:.89rem; }
 .trend-note { font-size:.83rem; color:#53695D; margin-top:-1px; margin-bottom:2px; }
 .trend-note strong { color:#2C5E57; font-weight:670; }
+/* Guardrails for viewers whose browser/Streamlit has Dark mode selected.
+   Our cards, hero and charts are designed for a light background, so make
+   foreground and interactive widgets explicit instead of relying on theme vars. */
+[data-testid="stAppViewContainer"] { color:#233C38 !important; }
+[data-testid="stAppViewContainer"] [data-testid="stHeading"] h1,
+[data-testid="stAppViewContainer"] [data-testid="stHeading"] h2,
+[data-testid="stAppViewContainer"] [data-testid="stHeading"] h3,
+[data-testid="stAppViewContainer"] [data-testid="stHeading"] h4,
+[data-testid="stAppViewContainer"] [data-testid="stHeading"] h5,
+[data-testid="stAppViewContainer"] [data-testid="stHeading"] h6,
+[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] h1,
+[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] h2,
+[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] h3 { color:#233C38 !important; }
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"],
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] p,
+[data-testid="stAppViewContainer"] [data-testid="stCaptionContainer"] span,
+[data-testid="stAppViewContainer"] .stMarkdown > p,
+[data-testid="stAppViewContainer"] [data-testid="stMarkdownContainer"] > p {
+  color:#53695D !important;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] > div {
+  background:#FFFFFF !important; color:#233C38 !important;
+  border:1px solid #CFDAD2 !important;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] [role="combobox"],
+[data-testid="stSidebar"] [data-baseweb="select"] input,
+[data-testid="stSidebar"] [data-baseweb="select"] [data-testid="stMarkdownContainer"],
+[data-testid="stSidebar"] [data-baseweb="select"] span {
+  color:#233C38 !important;
+}
+[data-testid="stSidebar"] [data-baseweb="select"] svg {
+  color:#233C38 !important; fill:#233C38 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"],
+[data-testid="stSidebar"] [data-testid="stLinkButton"] a {
+  background:#FFFFFF !important; color:#315B3D !important;
+  border-color:#D6E0D3 !important;
+}
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] p,
+[data-testid="stSidebar"] [data-testid="stLinkButton"] p {
+  color:#315B3D !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] > div {
+  border-color:#DEE6DF !important;
+}
+[data-testid="stExpander"] summary,
+[data-testid="stExpander"] summary p,
+[data-testid="stExpander"] [data-testid="stMarkdownContainer"] p {
+  color:#324B40 !important;
+}
 /* On narrow screens retain reading order and avoid oversized headings. */
 @media (max-width:900px) { .hero {padding:15px 18px;} .hero h1 {font-size:1.65rem;} [data-testid="stMetric"] {min-height:88px;} }
 </style>
@@ -289,8 +339,9 @@ with map_col:
                 initial_view_state=pdk.ViewState(
                     latitude=51.5074, longitude=-0.1278, zoom=9.1, pitch=0,
                 ),
-                # Streamlit chooses its compatible light/dark basemap.
-                map_style=None,
+                # Always use the light CARTO Positron basemap. The app uses a
+                # light custom design regardless of the visitor's theme.
+                map_style="https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
                 tooltip={
                     "html": (
                         "<div style='font-weight:700;font-size:13px'>{animal}</div>"
