@@ -69,7 +69,7 @@ c3.metric('Most frequent animal type', top_type)
 c4.metric('Incidents with map coordinates', f'{filtered["latitude"].notna().mean():.0%}')
 
 left, right = st.columns([1.8, 1], gap='large')
-colors = px.colors.qualitative.Set2 + px.colors.qualitative.Bold + px.colors.qualitative.Pastel
+colors = px.colors.qualitative.Alphabet + px.colors.qualitative.Dark24
 animal_colors = {animal: colors[i % len(colors)] for i, animal in enumerate(all_animal)}
 
 with left:
