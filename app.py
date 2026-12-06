@@ -126,6 +126,19 @@ h3 { font-size:1.12rem !important; font-weight:690 !important; }
 
 DATAFILE = Path(__file__).parent / "data" / "animal_rescues.csv"
 
+# The 32 London boroughs plus the City of London. The source data also contains
+# a few incidents outside London and some with no borough recorded; those stay
+# in the incident counts but are not counted as boroughs.
+LONDON_BOROUGHS = {
+    "Barking And Dagenham", "Barnet", "Bexley", "Brent", "Bromley", "Camden",
+    "City Of London", "Croydon", "Ealing", "Enfield", "Greenwich", "Hackney",
+    "Hammersmith And Fulham", "Haringey", "Harrow", "Havering", "Hillingdon",
+    "Hounslow", "Islington", "Kensington And Chelsea", "Kingston Upon Thames",
+    "Lambeth", "Lewisham", "Merton", "Newham", "Redbridge",
+    "Richmond Upon Thames", "Southwark", "Sutton", "Tower Hamlets",
+    "Waltham Forest", "Wandsworth", "Westminster",
+}
+
 @st.cache_data(show_spinner=False)
 def get_data(raw: bytes) -> pd.DataFrame:
     data = prepare_data(load_csv(raw))
@@ -298,7 +311,8 @@ else:
 with metrics_placeholder:
     a, b, c, d = st.columns(4, gap="small")
     a.metric("Rescue incidents", f"{len(filtered):,}")
-    b.metric("Boroughs represented", f"{filtered['borough'].nunique():,}")
+    london_only = filtered.loc[filtered["borough"].isin(LONDON_BOROUGHS), "borough"]
+    b.metric("Boroughs represented", f"{london_only.nunique():,}")
     top_type = filtered["animal"].value_counts().index[0] if not filtered.empty else "—"
     c.metric("Most frequent animal", top_type)
     coord_pct = filtered["latitude"].notna().mean() if not filtered.empty else float("nan")
@@ -390,7 +404,11 @@ with st.container(border=True):
         by_month = monthly.groupby(monthly["incident_date"].dt.to_period("M")).size()
         # Show explicit zeroes for months with no incidents rather than joining
         # disjoint periods with a line. Include the whole selected year range.
-        full_period = pd.period_range(start=f"{years[0]}-01", end=f"{years[1]}-12", freq="M")
+        # Stop at the last month in the dataset, so months that have not been
+        # published yet are not drawn as zero.
+        last_data_month = all_df["incident_date"].max().to_period("M")
+        end_month = min(pd.Period(f"{years[1]}-12", freq="M"), last_data_month)
+        full_period = pd.period_range(start=f"{years[0]}-01", end=end_month, freq="M")
         by_month = by_month.reindex(full_period, fill_value=0)
         trend = pd.DataFrame({
             "Month": by_month.index.to_timestamp(),
