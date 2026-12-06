@@ -264,14 +264,25 @@ with left_bottom:
             trend = monthly.groupby(monthly["incident_date"].dt.to_period("M")).size().rename("Incidents").reset_index()
             trend["Month"] = trend["incident_date"].dt.to_timestamp()
             fig = px.line(trend, x="Month", y="Incidents", markers=True)
-            fig.update_traces(line_color="#177F95", marker_color="#177F95", line_width=3, marker_size=6)
+            fig.update_traces(
+                line_color="#177F95", marker_color="#177F95",
+                line_width=3, marker_size=6,
+                hovertemplate="%{x|%B %Y}<br>%{y:,} incidents<extra></extra>",
+            )
+            # Reserve enough space for month labels; the previous 5-pixel
+            # bottom margin clipped the dates in the deployed dashboard.
             fig.update_layout(
-                margin=dict(l=0, r=8, t=18, b=5), height=335,
+                margin=dict(l=48, r=18, t=18, b=62), height=370,
                 xaxis_title=None, yaxis_title="Incidents",
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
                 font=dict(color="#34455D"),
-                xaxis=dict(showgrid=False),
-                yaxis=dict(gridcolor="#E5ECF3", zeroline=False),
+                xaxis=dict(
+                    showgrid=False, automargin=True, tickfont=dict(size=11),
+                    tickformat="%b" if years[0] == years[1] else "%b %Y",
+                    tickangle=0,
+                    **({"dtick": "M1"} if years[0] == years[1] else {}),
+                ),
+                yaxis=dict(gridcolor="#E5ECF3", zeroline=False, automargin=True),
             )
             st.plotly_chart(fig, use_container_width=True, theme=None)
 with right_bottom:
@@ -279,15 +290,26 @@ with right_bottom:
         st.subheader("Borough comparison")
         st.caption("Top 10 boroughs by recorded incident count")
         ranking = filtered["borough"].value_counts().head(10).rename_axis("Borough").reset_index(name="Incidents")
-        fig = px.bar(ranking.sort_values("Incidents"), y="Borough", x="Incidents", orientation="h")
-        fig.update_traces(marker_color="#11998F")
+        ranking = ranking.sort_values("Incidents")
+        fig = px.bar(
+            ranking, y="Borough", x="Incidents", orientation="h",
+            text="Incidents",
+        )
+        fig.update_traces(
+            marker_color="#11998F", textposition="outside", textfont_size=11,
+            cliponaxis=False,
+            hovertemplate="%{y}<br>%{x:,} incidents<extra></extra>",
+        )
+        # The previous zero-pixel left margin hid borough names entirely.
         fig.update_layout(
-            margin=dict(l=0, r=6, t=8, b=4), height=315,
+            margin=dict(l=164, r=42, t=15, b=52), height=390,
             yaxis_title=None, xaxis_title="Incidents",
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             font=dict(color="#34455D"),
-            xaxis=dict(gridcolor="#E5ECF3", zeroline=False),
-            yaxis=dict(showgrid=False),
+            xaxis=dict(gridcolor="#E5ECF3", zeroline=False,
+                       range=[0, max(1, int(ranking["Incidents"].max())) * 1.22],
+                       automargin=True, tickfont=dict(size=11)),
+            yaxis=dict(showgrid=False, automargin=True, tickfont=dict(size=11)),
         )
         st.plotly_chart(fig, use_container_width=True, theme=None)
 
