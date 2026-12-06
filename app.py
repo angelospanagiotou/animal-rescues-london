@@ -23,31 +23,34 @@ st.set_page_config(
 # Typography and UI styling: presentation only; no custom front-end dependency.
 st.markdown("""
 <style>
-/* Modern Urban / V4 — small refinements; neutral, map-led, no external assets. */
-:root { --ink:#233C38; --muted:#75877E; --line:#E0E8E3; --accent:#638D59; --teal:#307F77; }
+/* Modern Urban / V5 — compact header, accessible contrast, consistent rhythm. */
+:root { --ink:#233C38; --muted:#596E62; --line:#E0E8E3; --accent:#638D59; --teal:#307F77; }
 [data-testid="stAppViewContainer"] { background:#F5F7F5; }
 [data-testid="stHeader"] { background:rgba(245,247,245,.94); }
 [data-testid="stSidebar"] { background:#EFF3F0; border-right:1px solid #DDE5E0; }
-[data-testid="stSidebar"] .stMarkdown p,
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color:#718379; }
-[data-testid="stSidebar"] h3 { font-size:1.04rem; letter-spacing:-.02em; }
-.block-container { padding-top:1.4rem; padding-bottom:2.7rem; max-width:1510px; }
+[data-testid="stSidebar"] .stMarkdown p { color:#50675C; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color:#53695D !important; }
+[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p { color:#324B40 !important; font-weight:600; }
+[data-testid="stSidebar"] [data-baseweb="select"] > div { background:#FFFFFF; border-color:#CFDAD2; }
+[data-testid="stSidebar"] h3 { font-size:1.03rem; letter-spacing:-.02em; color:#2B4539; }
+.block-container { padding-top:.95rem; padding-bottom:2.0rem; max-width:1510px; }
 h1,h2,h3 { letter-spacing:-.026em; color:#203A35; }
 h3 { font-size:1.12rem !important; font-weight:690 !important; }
-/* Header card with an almost imperceptible urban-green gradient. */
+/* Shorter hero gives the map more room above the fold. */
 .hero { position:relative; overflow:hidden; background:linear-gradient(112deg,#FFFFFF 0%,#FFFFFF 66%,#F2F7F1 100%);
         border:1px solid #E1E9E1; border-radius:17px;
-        padding:24px 30px 24px; margin-bottom:18px; }
+        padding:15px 26px 17px; margin-bottom:9px; }
 .hero::before { content:""; position:absolute; top:0; left:0; width:4px; height:100%; background:#789B6D; }
 .hero .eyebrow { color:#628867; font-size:.70rem; text-transform:uppercase;
-                 letter-spacing:.16em; font-weight:760; margin-bottom:10px; }
-.hero h1 { font-size:2.18rem; font-weight:750; color:#203A35; margin:0 0 7px; line-height:1.14; }
-.hero p { color:#6C7E75; font-size:.94rem; margin:0; max-width:820px; line-height:1.58; }
-/* KPI cards: restrained, consistent spacing, slight differentiation. */
+                 letter-spacing:.15em; font-weight:760; margin-bottom:6px; }
+.hero h1 { font-size:1.95rem; font-weight:750; color:#203A35; margin:0 0 5px; line-height:1.16; }
+.hero p { color:#50675B; font-size:.92rem; margin:0; max-width:920px; line-height:1.48; }
+/* Compact KPIs: one consistent height and tighter vertical rhythm. */
 [data-testid="stMetric"] { background:#FFFFFF; border:1px solid #E1E8E2; border-radius:14px;
-                            padding:18px 19px; min-height:114px; box-shadow:0 2px 6px rgba(27,55,44,.023); }
-[data-testid="stMetricLabel"] { font-size:.82rem; color:#76857E; }
-[data-testid="stMetricValue"] {font-size:1.75rem; font-weight:720; color:#213A35; }
+                            padding:13px 17px; min-height:96px; box-shadow:0 2px 6px rgba(27,55,44,.023); }
+[data-testid="stMetricLabel"] { font-size:.82rem; color:#51675B; }
+[data-testid="stMetricValue"] {font-size:1.7rem; font-weight:720; color:#213A35; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius:16px; }
 [data-testid="stVerticalBlockBorderWrapper"] > div { border-color:#DEE6DF !important; }
 [data-baseweb="tag"] { background-color:#E4EEDB !important; color:#315B3D !important; }
@@ -58,16 +61,16 @@ h3 { font-size:1.12rem !important; font-weight:690 !important; }
 .legend-item { display:flex; align-items:center; min-width:0; gap:7px; font-size:.79rem; color:#455D54; }
 .legend-item .swatch {width:9px;height:9px;border-radius:4px;flex-shrink:0;}
 .legend-item .name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.legend-item .count {font-variant-numeric:tabular-nums; color:#84958C; margin-left:auto;}
-.section-note { font-size:.82rem; color:#728179; line-height:1.55; }
-.pill { display:inline-block; padding:6px 12px; border:1px solid #D9E7D7;
+.legend-item .count {font-variant-numeric:tabular-nums; color:#566D61; margin-left:auto;}
+.section-note { font-size:.82rem; color:#566B60; line-height:1.5; }
+.pill { display:inline-block; padding:5px 11px; border:1px solid #D9E7D7;
         border-radius:30px; font-size:.76rem; font-weight:650; color:#527B53; background:#F0F6EF; }
 .selected-incident { padding:12px 15px; border-left:3px solid #719944;
                      border-radius:7px; background:#F2F7EE; color:#2E4B41; font-size:.89rem; }
-.trend-note { font-size:.83rem; color:#75877F; margin-top:-1px; margin-bottom:2px; }
+.trend-note { font-size:.83rem; color:#53695D; margin-top:-1px; margin-bottom:2px; }
 .trend-note strong { color:#2C5E57; font-weight:670; }
 /* On narrow screens retain reading order and avoid oversized headings. */
-@media (max-width:900px) { .hero {padding:19px 21px;} .hero h1 {font-size:1.7rem;} }
+@media (max-width:900px) { .hero {padding:15px 18px;} .hero h1 {font-size:1.65rem;} [data-testid="stMetric"] {min-height:88px;} }
 </style>
 """, unsafe_allow_html=True)
 
@@ -176,7 +179,6 @@ chart_colors = {name: PALETTE.get(name, EXTRA_COLORS[i % len(EXTRA_COLORS)])
 st.markdown("<span class='pill'>Selected period: " + escape(str(years[0])) +
             ("" if years[0] == years[1] else "–" + escape(str(years[1]))) + "</span>",
             unsafe_allow_html=True)
-st.write("")
 
 # A keyed selection is retained during interaction, but reset whenever the sidebar
 # context changes to avoid interpreting a stale slice index as another animal.
@@ -187,7 +189,7 @@ if "chart_reset_counter" not in st.session_state:
 chart_key = f"donut_{selection_hash}_{st.session_state['chart_reset_counter']}"
 
 metrics_placeholder = st.container()
-map_col, chart_col = st.columns([1.88, 1], gap="medium")
+map_col, chart_col = st.columns([1.88, 1], gap="small")
 
 with chart_col:
     with st.container(border=True):
