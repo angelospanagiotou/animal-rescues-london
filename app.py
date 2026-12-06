@@ -23,44 +23,51 @@ st.set_page_config(
 # Typography and UI styling: presentation only; no custom front-end dependency.
 st.markdown("""
 <style>
-/* Modern Urban: quiet, map-first urban analytics aesthetic (original implementation). */
-:root { --ink:#233B37; --muted:#75817D; --line:#E4EAE5; --accent:#719944; --teal:#307E78; }
-[data-testid="stAppViewContainer"] { background:#F6F8F6; }
-[data-testid="stHeader"] { background:rgba(246,248,246,.96); }
-[data-testid="stSidebar"] { background:#F0F4EF; border-right:1px solid #E0E7DF; }
+/* Modern Urban / V4 — small refinements; neutral, map-led, no external assets. */
+:root { --ink:#233C38; --muted:#75877E; --line:#E0E8E3; --accent:#638D59; --teal:#307F77; }
+[data-testid="stAppViewContainer"] { background:#F5F7F5; }
+[data-testid="stHeader"] { background:rgba(245,247,245,.94); }
+[data-testid="stSidebar"] { background:#EFF3F0; border-right:1px solid #DDE5E0; }
 [data-testid="stSidebar"] .stMarkdown p,
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color:#71807B; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color:#718379; }
 [data-testid="stSidebar"] h3 { font-size:1.04rem; letter-spacing:-.02em; }
-.block-container { padding-top:1.15rem; padding-bottom:2.5rem; max-width:1650px; }
+.block-container { padding-top:1.4rem; padding-bottom:2.7rem; max-width:1510px; }
 h1,h2,h3 { letter-spacing:-.026em; color:#203A35; }
-h3 { font-size:1.17rem !important; }
-.hero { background:#FFFFFF; border:1px solid #E2E9E1; border-radius:14px;
-        padding:22px 28px 20px; margin-bottom:16px; }
-.hero .eyebrow { color:#698E39; font-size:.72rem; text-transform:uppercase;
-                 letter-spacing:.14em; font-weight:750; margin-bottom:9px; }
-.hero h1 { font-size:2.12rem; font-weight:700; color:#1F3835; margin:0 0 6px; line-height:1.14; }
-.hero p { color:#6C7D75; font-size:.92rem; margin:0; max-width:900px; line-height:1.6; }
-[data-testid="stMetric"] { background:#FFFFFF; border:1px solid #E2E9E2; border-radius:12px;
-                            padding:15px 19px; min-height:114px; box-shadow:0 1px 5px rgba(27,55,44,.022); }
-[data-testid="stMetricLabel"] { font-size:.80rem; color:#75817D; }
-[data-testid="stMetricValue"] {font-size:1.69rem; font-weight:690; color:#213A35; }
-[data-testid="stVerticalBlockBorderWrapper"] { border-radius:14px; }
-[data-testid="stVerticalBlockBorderWrapper"] > div { border-color:#E4EAE4 !important; }
-[data-baseweb="tag"] { background-color:#E5EED8 !important; color:#315B3D !important; }
+h3 { font-size:1.12rem !important; font-weight:690 !important; }
+/* Header card with an almost imperceptible urban-green gradient. */
+.hero { position:relative; overflow:hidden; background:linear-gradient(112deg,#FFFFFF 0%,#FFFFFF 66%,#F2F7F1 100%);
+        border:1px solid #E1E9E1; border-radius:17px;
+        padding:24px 30px 24px; margin-bottom:18px; }
+.hero::before { content:""; position:absolute; top:0; left:0; width:4px; height:100%; background:#789B6D; }
+.hero .eyebrow { color:#628867; font-size:.70rem; text-transform:uppercase;
+                 letter-spacing:.16em; font-weight:760; margin-bottom:10px; }
+.hero h1 { font-size:2.18rem; font-weight:750; color:#203A35; margin:0 0 7px; line-height:1.14; }
+.hero p { color:#6C7E75; font-size:.94rem; margin:0; max-width:820px; line-height:1.58; }
+/* KPI cards: restrained, consistent spacing, slight differentiation. */
+[data-testid="stMetric"] { background:#FFFFFF; border:1px solid #E1E8E2; border-radius:14px;
+                            padding:18px 19px; min-height:114px; box-shadow:0 2px 6px rgba(27,55,44,.023); }
+[data-testid="stMetricLabel"] { font-size:.82rem; color:#76857E; }
+[data-testid="stMetricValue"] {font-size:1.75rem; font-weight:720; color:#213A35; }
+[data-testid="stVerticalBlockBorderWrapper"] { border-radius:16px; }
+[data-testid="stVerticalBlockBorderWrapper"] > div { border-color:#DEE6DF !important; }
+[data-baseweb="tag"] { background-color:#E4EEDB !important; color:#315B3D !important; }
 [data-baseweb="tag"] * { color:#315B3D !important; }
-[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] { border-color:#D7E1D2; color:#456646; }
-[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover { border-color:#91B562; }
-.legend-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 13px; }
-.legend-item { display:flex; align-items:center; min-width:0; gap:7px; font-size:.80rem; color:#435D55; }
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] { border-color:#D6E0D3; color:#456646; }
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover { border-color:#8EAC83; }
+.legend-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px 15px; padding-top:5px; }
+.legend-item { display:flex; align-items:center; min-width:0; gap:7px; font-size:.79rem; color:#455D54; }
 .legend-item .swatch {width:9px;height:9px;border-radius:4px;flex-shrink:0;}
 .legend-item .name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.legend-item .count {font-variant-numeric:tabular-nums; color:#8A9990; margin-left:auto;}
+.legend-item .count {font-variant-numeric:tabular-nums; color:#84958C; margin-left:auto;}
 .section-note { font-size:.82rem; color:#728179; line-height:1.55; }
-.pill { display:inline-block; padding:5px 11px; border:1px solid #DDE9D4;
-        border-radius:30px; font-size:.76rem; font-weight:650; color:#557E3F; background:#F1F6ED; }
+.pill { display:inline-block; padding:6px 12px; border:1px solid #D9E7D7;
+        border-radius:30px; font-size:.76rem; font-weight:650; color:#527B53; background:#F0F6EF; }
 .selected-incident { padding:12px 15px; border-left:3px solid #719944;
                      border-radius:7px; background:#F2F7EE; color:#2E4B41; font-size:.89rem; }
-@media (max-width:900px) { .hero {padding:17px 19px;} .hero h1 {font-size:1.65rem;} }
+.trend-note { font-size:.83rem; color:#75877F; margin-top:-1px; margin-bottom:2px; }
+.trend-note strong { color:#2C5E57; font-weight:670; }
+/* On narrow screens retain reading order and avoid oversized headings. */
+@media (max-width:900px) { .hero {padding:19px 21px;} .hero h1 {font-size:1.7rem;} }
 </style>
 """, unsafe_allow_html=True)
 
@@ -138,9 +145,9 @@ base = all_df.loc[mask].copy()
 
 st.markdown("""
 <div class="hero">
-  <div class="eyebrow">Urban data / Greater London &nbsp;·&nbsp; Interactive GIS</div>
+  <div class="eyebrow">Greater London &nbsp; / &nbsp; Urban data atlas &nbsp; / &nbsp; 01</div>
   <h1>Animal Rescues in London</h1>
-  <p>A spatial overview of London Fire Brigade animal rescue incidents. Explore locations, annual patterns and differences between boroughs and animal categories.</p>
+  <p>Explore where animal rescues happen, how incidents change over time, and which animal categories are most often recorded.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -180,7 +187,7 @@ if "chart_reset_counter" not in st.session_state:
 chart_key = f"donut_{selection_hash}_{st.session_state['chart_reset_counter']}"
 
 metrics_placeholder = st.container()
-map_col, chart_col = st.columns([1.93, 1], gap="medium")
+map_col, chart_col = st.columns([1.88, 1], gap="medium")
 
 with chart_col:
     with st.container(border=True):
@@ -318,65 +325,53 @@ with map_col:
                 )
         st.caption("Locations are approximate where rounded British National Grid coordinates were used. Points represent incidents, not individual animals.")
 
-left_bottom, right_bottom = st.columns([1.93, 1], gap="medium")
-with left_bottom:
-    with st.container(border=True):
-        st.subheader("Rescue incidents over time")
-        monthly = filtered.dropna(subset=["incident_date"]).copy()
-        if monthly.empty:
-            st.info("No usable dates are available for this selection.")
-        else:
-            trend = monthly.groupby(monthly["incident_date"].dt.to_period("M")).size().rename("Incidents").reset_index()
-            trend["Month"] = trend["incident_date"].dt.to_timestamp()
-            fig = px.line(trend, x="Month", y="Incidents", markers=True)
-            fig.update_traces(
-                line_color="#387C78", marker_color="#387C78",
-                line_width=3, marker_size=6,
-                hovertemplate="%{x|%B %Y}<br>%{y:,} incidents<extra></extra>",
-            )
-            # Reserve enough space for month labels; the previous 5-pixel
-            # bottom margin clipped the dates in the deployed dashboard.
-            fig.update_layout(
-                margin=dict(l=48, r=18, t=18, b=62), height=370,
-                xaxis_title=None, yaxis_title="Incidents",
-                paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                font=dict(color="#43584E"),
-                xaxis=dict(
-                    showgrid=False, automargin=True, tickfont=dict(size=11),
-                    tickformat="%b" if years[0] == years[1] else "%b %Y",
-                    tickangle=0,
-                    **({"dtick": "M1"} if years[0] == years[1] else {}),
-                ),
-                yaxis=dict(gridcolor="#E8EDE6", zeroline=False, automargin=True),
-            )
-            st.plotly_chart(fig, use_container_width=True, theme=None)
-with right_bottom:
-    with st.container(border=True):
-        st.subheader("Borough comparison")
-        st.caption("Top 10 boroughs by recorded incident count · current selection")
-        ranking = filtered["borough"].value_counts().head(10).rename_axis("Borough").reset_index(name="Incidents")
-        ranking = ranking.sort_values("Incidents")
-        fig = px.bar(
-            ranking, y="Borough", x="Incidents", orientation="h",
-            text="Incidents",
+# Use the full content width for the only remaining lower visualization.
+# This avoids the uneven empty right-hand column from the removed borough chart.
+with st.container(border=True):
+    st.subheader("Rescue incidents over time")
+    st.caption("Monthly recorded incidents · updates with the filters and chart selection")
+    monthly = filtered.dropna(subset=["incident_date"]).copy()
+    if monthly.empty:
+        st.info("No usable dates are available for this selection.")
+    else:
+        by_month = monthly.groupby(monthly["incident_date"].dt.to_period("M")).size()
+        # Show explicit zeroes for months with no incidents rather than joining
+        # disjoint periods with a line. Include the whole selected year range.
+        full_period = pd.period_range(start=f"{years[0]}-01", end=f"{years[1]}-12", freq="M")
+        by_month = by_month.reindex(full_period, fill_value=0)
+        trend = pd.DataFrame({
+            "Month": by_month.index.to_timestamp(),
+            "Incidents": by_month.to_numpy(dtype=int),
+        })
+        peak = trend.loc[trend["Incidents"].idxmax()]
+        st.markdown(
+            f'<div class="trend-note"><strong>Peak month:</strong> '
+            f'{escape(peak["Month"].strftime("%B %Y"))} &nbsp;·&nbsp; '
+            f'{int(peak["Incidents"]):,} recorded incidents</div>',
+            unsafe_allow_html=True,
         )
+        fig = px.line(trend, x="Month", y="Incidents", markers=True)
         fig.update_traces(
-            marker_color="#789D54", textposition="outside", textfont_size=11,
-            cliponaxis=False,
-            hovertemplate="%{y}<br>%{x:,} incidents<extra></extra>",
+            line_color="#307F77", marker_color="#307F77", line_width=3,
+            marker_size=6, fill="tozeroy", fillcolor="rgba(48,127,119,.075)",
+            hovertemplate="%{x|%B %Y}<br>%{y:,} incidents<extra></extra>",
         )
-        # The previous zero-pixel left margin hid borough names entirely.
         fig.update_layout(
-            margin=dict(l=164, r=42, t=15, b=52), height=390,
-            yaxis_title=None, xaxis_title="Incidents",
+            margin=dict(l=56, r=28, t=16, b=58), height=335,
+            xaxis_title=None, yaxis_title="Incidents",
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#43584E"),
-            xaxis=dict(gridcolor="#E8EDE6", zeroline=False,
-                       range=[0, max(1, int(ranking["Incidents"].max())) * 1.22],
-                       automargin=True, tickfont=dict(size=11)),
-            yaxis=dict(showgrid=False, automargin=True, tickfont=dict(size=11)),
+            font=dict(color="#40584E"),
+            hoverlabel=dict(bgcolor="#FFFFFF", font_color="#233C38", bordercolor="#DEE6DF"),
+            xaxis=dict(
+                showgrid=False, automargin=True, tickfont=dict(size=11),
+                tickformat="%b" if years[0] == years[1] else "%b %Y",
+                tickangle=0,
+                **({"dtick": "M1"} if years[0] == years[1] else {}),
+            ),
+            yaxis=dict(gridcolor="#E7EBE7", zeroline=False, automargin=True, rangemode="tozero"),
         )
-        st.plotly_chart(fig, use_container_width=True, theme=None)
+        st.plotly_chart(fig, use_container_width=True, theme=None,
+                        config={"displaylogo": False, "responsive": True})
 
 with st.expander("Explore the incident records · Download CSV"):
     columns = ["incident_date", "year", "animal", "borough", "latitude", "longitude"]
