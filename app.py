@@ -7,6 +7,7 @@ from html import escape
 from pathlib import Path
 
 import pandas as pd
+import pydeck as pdk
 import plotly.express as px
 import streamlit as st
 
@@ -22,33 +23,44 @@ st.set_page_config(
 # Typography and UI styling: presentation only; no custom front-end dependency.
 st.markdown("""
 <style>
-:root { --ink:#142238; --muted:#627185; --line:#E4EAF1; --teal:#0D9488; }
-[data-testid="stAppViewContainer"] { background: #F7F9FC; }
-[data-testid="stSidebar"] { background: #EEF3F8; }
-[data-testid="stSidebar"] .stMarkdown p { color: #53637A; }
-.block-container { padding-top: 1.3rem; padding-bottom: 2rem; max-width: 1580px; }
-h1, h2, h3 { letter-spacing: -.025em; color: #142238; }
-h3 { font-size: 1.23rem !important; }
-.hero { background: linear-gradient(110deg,#142238 0%,#1B3555 70%,#1A5760 100%);
-        border-radius: 17px; color: #FFFFFF; padding: 27px 34px 29px; margin-bottom: 17px;
-        box-shadow:0 12px 30px rgba(20,34,56,.08); }
-.hero .eyebrow {color:#81E6D9; font-size:.72rem; text-transform:uppercase; font-weight:750;
-                 letter-spacing:.145em; margin-bottom:8px;}
-.hero h1 {color:#FFFFFF; font-size:2.35rem; margin:0 0 7px; line-height:1.13;}
-.hero p {color:#D9E7F0; font-size:.98rem; margin:0; max-width:720px;}
-[data-testid="stMetric"] { background:#FFFFFF; border:1px solid #E5EAF1; border-radius:13px;
-                             padding:15px 19px; box-shadow:0 2px 8px rgba(20,34,56,.025); }
-[data-testid="stMetricLabel"] {font-size:.84rem; color:#65748A;}
-[data-testid="stMetricValue"] {font-size:1.74rem; font-weight:650; color:#142238;}
+/* Modern Urban: quiet, map-first urban analytics aesthetic (original implementation). */
+:root { --ink:#233B37; --muted:#75817D; --line:#E4EAE5; --accent:#719944; --teal:#307E78; }
+[data-testid="stAppViewContainer"] { background:#F6F8F6; }
+[data-testid="stHeader"] { background:rgba(246,248,246,.96); }
+[data-testid="stSidebar"] { background:#F0F4EF; border-right:1px solid #E0E7DF; }
+[data-testid="stSidebar"] .stMarkdown p,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color:#71807B; }
+[data-testid="stSidebar"] h3 { font-size:1.04rem; letter-spacing:-.02em; }
+.block-container { padding-top:1.15rem; padding-bottom:2.5rem; max-width:1650px; }
+h1,h2,h3 { letter-spacing:-.026em; color:#203A35; }
+h3 { font-size:1.17rem !important; }
+.hero { background:#FFFFFF; border:1px solid #E2E9E1; border-radius:14px;
+        padding:22px 28px 20px; margin-bottom:16px; }
+.hero .eyebrow { color:#698E39; font-size:.72rem; text-transform:uppercase;
+                 letter-spacing:.14em; font-weight:750; margin-bottom:9px; }
+.hero h1 { font-size:2.12rem; font-weight:700; color:#1F3835; margin:0 0 6px; line-height:1.14; }
+.hero p { color:#6C7D75; font-size:.92rem; margin:0; max-width:900px; line-height:1.6; }
+[data-testid="stMetric"] { background:#FFFFFF; border:1px solid #E2E9E2; border-radius:12px;
+                            padding:15px 19px; min-height:114px; box-shadow:0 1px 5px rgba(27,55,44,.022); }
+[data-testid="stMetricLabel"] { font-size:.80rem; color:#75817D; }
+[data-testid="stMetricValue"] {font-size:1.69rem; font-weight:690; color:#213A35; }
 [data-testid="stVerticalBlockBorderWrapper"] { border-radius:14px; }
-.legend-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; }
-.legend-item {display:flex; align-items:center; min-width:0; gap:7px; font-size:.81rem; color:#34455D;}
-.legend-item .swatch {width:9px;height:9px;border-radius:3px;flex-shrink:0;}
+[data-testid="stVerticalBlockBorderWrapper"] > div { border-color:#E4EAE4 !important; }
+[data-baseweb="tag"] { background-color:#E5EED8 !important; color:#315B3D !important; }
+[data-baseweb="tag"] * { color:#315B3D !important; }
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] { border-color:#D7E1D2; color:#456646; }
+[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover { border-color:#91B562; }
+.legend-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 13px; }
+.legend-item { display:flex; align-items:center; min-width:0; gap:7px; font-size:.80rem; color:#435D55; }
+.legend-item .swatch {width:9px;height:9px;border-radius:4px;flex-shrink:0;}
 .legend-item .name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.legend-item .count {font-variant-numeric:tabular-nums; color:#718096; margin-left:auto;}
-.section-note {font-size:.83rem;color:#6D7B8C;line-height:1.55;}
-.pill { display:inline-block; padding:4px 11px; border-radius:40px;
-        font-weight:600; font-size:.78rem; color:#10635F; background:#DFF5F0; }
+.legend-item .count {font-variant-numeric:tabular-nums; color:#8A9990; margin-left:auto;}
+.section-note { font-size:.82rem; color:#728179; line-height:1.55; }
+.pill { display:inline-block; padding:5px 11px; border:1px solid #DDE9D4;
+        border-radius:30px; font-size:.76rem; font-weight:650; color:#557E3F; background:#F1F6ED; }
+.selected-incident { padding:12px 15px; border-left:3px solid #719944;
+                     border-radius:7px; background:#F2F7EE; color:#2E4B41; font-size:.89rem; }
+@media (max-width:900px) { .hero {padding:17px 19px;} .hero h1 {font-size:1.65rem;} }
 </style>
 """, unsafe_allow_html=True)
 
@@ -98,7 +110,7 @@ def reset_filters():
 
 with st.sidebar:
     st.markdown("### Explore the data")
-    st.caption("Change the filters to explore incidents across Greater London.")
+    st.caption("Filter rescue records by year, animal category and borough.")
     years = st.slider(
         "Year range", min_value=year_values[0], max_value=year_values[-1],
         value=(default_year, default_year), key="filter_years"
@@ -111,10 +123,10 @@ with st.sidebar:
         "London borough", options=all_boroughs, default=[],
         placeholder="All London boroughs", key="filter_boroughs"
     )
-    st.caption("Leave a category empty to include **all** options.")
+    st.caption("Empty selection = all categories.")
     st.button("Reset filters", on_click=reset_filters, use_container_width=True)
     st.divider()
-    st.caption("Source: London Fire Brigade / Greater London Authority")
+    st.caption("Data · London Fire Brigade / Greater London Authority")
     st.link_button("View the original dataset", SOURCE, use_container_width=True)
 
 mask = all_df["year"].between(*years)
@@ -126,9 +138,9 @@ base = all_df.loc[mask].copy()
 
 st.markdown("""
 <div class="hero">
-  <div class="eyebrow">Interactive GIS · London Fire Brigade</div>
+  <div class="eyebrow">Urban data / Greater London &nbsp;·&nbsp; Interactive GIS</div>
   <h1>Animal Rescues in London</h1>
-  <p>Explore where and when animal rescue incidents were recorded, and how patterns differ across animal types and boroughs.</p>
+  <p>A spatial overview of London Fire Brigade animal rescue incidents. Explore locations, annual patterns and differences between boroughs and animal categories.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -146,11 +158,11 @@ if other_animals:
     grouped_counts.append(("Other animals", int(counts.loc[other_animals].sum())))
 
 PALETTE = {
-    "Cat": "#7138B8", "Bird": "#2E7CBF", "Dog": "#18A35B",
-    "Fox": "#E47D35", "Deer": "#149E9B", "Horse": "#C49B1D",
-    "Squirrel": "#D65E92", "Other animals": "#8495A8",
+    "Cat": "#557C99", "Bird": "#9AB64E", "Dog": "#307F77",
+    "Fox": "#D58E59", "Deer": "#8B82AE", "Horse": "#BA996C",
+    "Squirrel": "#B7748D", "Other animals": "#9EACA5",
 }
-EXTRA_COLORS = ["#7756C2", "#24A0C2", "#C47154", "#0D9488", "#A8559B", "#57759E", "#B28D41"]
+EXTRA_COLORS = ["#719A5E", "#759EAE", "#B29266", "#8E81B6", "#B66F73", "#5C9482", "#967E69"]
 chart_colors = {name: PALETTE.get(name, EXTRA_COLORS[i % len(EXTRA_COLORS)])
                 for i, (name, _) in enumerate(grouped_counts)}
 
@@ -168,26 +180,26 @@ if "chart_reset_counter" not in st.session_state:
 chart_key = f"donut_{selection_hash}_{st.session_state['chart_reset_counter']}"
 
 metrics_placeholder = st.container()
-map_col, chart_col = st.columns([1.7, 1], gap="large")
+map_col, chart_col = st.columns([1.93, 1], gap="medium")
 
 with chart_col:
     with st.container(border=True):
         st.subheader("Rescues by animal type")
-        st.caption("Select a slice to filter the map and the statistics.")
+        st.caption("Select a category to filter the entire dashboard.")
         echarts_spec = {
             "tooltip": {"trigger": "item", "formatter": "{b}: {c} incidents ({d}%)"},
             "color": [chart_colors[name] for name, _ in grouped_counts],
             "series": [{
-                "name": "Animal rescues", "type": "pie", "radius": ["47%", "81%"],
+                "name": "Animal rescues", "type": "pie", "radius": ["50%", "79%"],
                 "center": ["50%", "49%"], "selectedMode": "single", "selectedOffset": 9,
                 "data": [{"name": name, "value": value} for name, value in grouped_counts],
                 "label": {"show": False},
                 "emphasis": {"scale": True, "scaleSize": 5},
-                "itemStyle": {"borderWidth": 2, "borderColor": "#FFFFFF"},
+                "itemStyle": {"borderWidth": 3, "borderColor": "#FFFFFF"},
             }],
         }
         event = st.echarts_chart(
-            echarts_spec, key=chart_key, on_select="rerun", height=305,
+            echarts_spec, key=chart_key, on_select="rerun", height=275,
             alt="Donut chart showing animal rescue incident counts by type. Select a slice to filter the map."
         )
         chart_names = [name for name, _ in grouped_counts]
@@ -231,12 +243,12 @@ with metrics_placeholder:
     top_type = filtered["animal"].value_counts().index[0] if not filtered.empty else "—"
     c.metric("Most frequent animal", top_type)
     coord_pct = filtered["latitude"].notna().mean() if not filtered.empty else float("nan")
-    d.metric("Records mapped", f"{coord_pct:.0%}" if pd.notna(coord_pct) else "—")
+    d.metric("Records mapped", f"{coord_pct:.1%}" if pd.notna(coord_pct) else "—")
 
 with map_col:
     with st.container(border=True):
         st.subheader("Where did rescues occur?")
-        st.caption("Incident locations · coloured by animal category · zoom and pan to explore")
+        st.caption("Incident locations · color-coded by animal · hover or select a point")
         points = filtered.dropna(subset=["latitude", "longitude"]).copy()
         if points.empty:
             st.info("No usable coordinates exist for the selected incidents.")
@@ -246,14 +258,67 @@ with map_col:
                 st.caption("Displaying a reproducible 12,000-point sample; all records are included in the indicators.")
             points["map_group"] = points["animal"].where(points["animal"].isin(leading_animals), "Other animals")
             points["marker_color"] = points["map_group"].map(chart_colors).fillna("#8495A8")
-            st.map(
-                points[["latitude", "longitude", "marker_color"]],
-                latitude="latitude", longitude="longitude", color="marker_color",
-                size=13, zoom=9, height=510,
+            points["date_label"] = points["incident_date"].dt.strftime("%d %b %Y").fillna("Not recorded")
+            # Deck.gl accepts RGB triples and supports picking/hover details.
+            # Do not expose source-record identifiers or precise addresses.
+            points["point_rgb"] = points["marker_color"].apply(
+                lambda hx: [int(hx[pos:pos + 2], 16) for pos in (1, 3, 5)]
             )
+            map_fields = ["latitude", "longitude", "point_rgb", "animal", "borough", "date_label"]
+            # The map key changes when the sidebar/donut context changes, so an
+            # old point selection cannot be misinterpreted as a new record.
+            map_context = repr((years, tuple(sorted(animals)), tuple(sorted(boroughs)), selected_name)).encode()
+            map_key = "incident_map_" + sha1(map_context).hexdigest()[:12]
+            layer = pdk.Layer(
+                "ScatterplotLayer", data=points[map_fields], id="incidents",
+                get_position="[longitude, latitude]", get_fill_color="point_rgb",
+                get_radius=90, radius_min_pixels=3.5, radius_max_pixels=9,
+                pickable=True, auto_highlight=True, opacity=0.82,
+            )
+            deck = pdk.Deck(
+                layers=[layer],
+                initial_view_state=pdk.ViewState(
+                    latitude=51.5074, longitude=-0.1278, zoom=9.1, pitch=0,
+                ),
+                # Streamlit chooses its compatible light/dark basemap.
+                map_style=None,
+                tooltip={
+                    "html": (
+                        "<div style='font-weight:700;font-size:13px'>{animal}</div>"
+                        "<div style='margin-top:5px'>Date: {date_label}</div>"
+                        "<div>Borough: {borough}</div>"
+                        "<div style='opacity:.78;margin-top:5px'>Approximate location</div>"
+                    ),
+                    "style": {
+                        "backgroundColor": "#182434", "color": "#fff",
+                        "borderRadius": "8px", "fontSize": "12px", "padding": "10px 12px",
+                    },
+                },
+            )
+            map_event = st.pydeck_chart(
+                deck, key=map_key, on_select="rerun",
+                selection_mode="single-object", height=590,
+            )
+            st.caption("Hover for details · Click a point to inspect its record.")
+            try:
+                map_selection = map_event.selection.objects.get("incidents", [])
+            except (AttributeError, KeyError, TypeError):
+                map_selection = []
+            if map_selection:
+                selected_point = map_selection[0]
+                animal_label = escape(str(selected_point.get("animal", "Unknown")))
+                date_label = escape(str(selected_point.get("date_label", "Not recorded")))
+                borough_label = escape(str(selected_point.get("borough", "Not recorded")))
+                st.markdown(
+                    f'<div class="selected-incident"><strong>Selected incident</strong> &nbsp;·&nbsp; '
+                    f'{animal_label} &nbsp;·&nbsp; {date_label} &nbsp;·&nbsp; '
+                    f'{borough_label}<br><span style="color:#718379;font-size:.80rem">'
+                    f'Location is approximate; not an incident address.</span></div>',
+                    unsafe_allow_html=True,
+                )
         st.caption("Locations are approximate where rounded British National Grid coordinates were used. Points represent incidents, not individual animals.")
 
-left_bottom, right_bottom = st.columns([1.7, 1], gap="large")
+left_bottom, right_bottom = st.columns([1.93, 1], gap="medium")
 with left_bottom:
     with st.container(border=True):
         st.subheader("Rescue incidents over time")
@@ -265,7 +330,7 @@ with left_bottom:
             trend["Month"] = trend["incident_date"].dt.to_timestamp()
             fig = px.line(trend, x="Month", y="Incidents", markers=True)
             fig.update_traces(
-                line_color="#177F95", marker_color="#177F95",
+                line_color="#387C78", marker_color="#387C78",
                 line_width=3, marker_size=6,
                 hovertemplate="%{x|%B %Y}<br>%{y:,} incidents<extra></extra>",
             )
@@ -275,20 +340,20 @@ with left_bottom:
                 margin=dict(l=48, r=18, t=18, b=62), height=370,
                 xaxis_title=None, yaxis_title="Incidents",
                 paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                font=dict(color="#34455D"),
+                font=dict(color="#43584E"),
                 xaxis=dict(
                     showgrid=False, automargin=True, tickfont=dict(size=11),
                     tickformat="%b" if years[0] == years[1] else "%b %Y",
                     tickangle=0,
                     **({"dtick": "M1"} if years[0] == years[1] else {}),
                 ),
-                yaxis=dict(gridcolor="#E5ECF3", zeroline=False, automargin=True),
+                yaxis=dict(gridcolor="#E8EDE6", zeroline=False, automargin=True),
             )
             st.plotly_chart(fig, use_container_width=True, theme=None)
 with right_bottom:
     with st.container(border=True):
         st.subheader("Borough comparison")
-        st.caption("Top 10 boroughs by recorded incident count")
+        st.caption("Top 10 boroughs by recorded incident count · current selection")
         ranking = filtered["borough"].value_counts().head(10).rename_axis("Borough").reset_index(name="Incidents")
         ranking = ranking.sort_values("Incidents")
         fig = px.bar(
@@ -296,7 +361,7 @@ with right_bottom:
             text="Incidents",
         )
         fig.update_traces(
-            marker_color="#11998F", textposition="outside", textfont_size=11,
+            marker_color="#789D54", textposition="outside", textfont_size=11,
             cliponaxis=False,
             hovertemplate="%{y}<br>%{x:,} incidents<extra></extra>",
         )
@@ -305,8 +370,8 @@ with right_bottom:
             margin=dict(l=164, r=42, t=15, b=52), height=390,
             yaxis_title=None, xaxis_title="Incidents",
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#34455D"),
-            xaxis=dict(gridcolor="#E5ECF3", zeroline=False,
+            font=dict(color="#43584E"),
+            xaxis=dict(gridcolor="#E8EDE6", zeroline=False,
                        range=[0, max(1, int(ranking["Incidents"].max())) * 1.22],
                        automargin=True, tickfont=dict(size=11)),
             yaxis=dict(showgrid=False, automargin=True, tickfont=dict(size=11)),
@@ -323,7 +388,7 @@ with st.expander("Explore the incident records · Download CSV"):
     )
 
 st.divider()
-st.markdown("**About this dashboard**")
+st.markdown("**About this dataset and dashboard**")
 st.markdown(
     "This independent interactive GIS dashboard uses London Fire Brigade incident records "
     "made available through the London Datastore. It was developed following an Esri "
