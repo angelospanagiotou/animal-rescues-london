@@ -2,9 +2,9 @@
 
 A data story and interactive map of animal rescues attended by the London Fire Brigade, 2009 to 2026.
 
-[**Open the live app**](https://animal-rescues-london.streamlit.app/) · [**ArcGIS Pro maps**](https://animal-rescues-london.streamlit.app/?view=arcgis) · [**Original dataset**](https://data.london.gov.uk/dataset/animal-rescue-incidents-attended-by-lfb-2ogkn)
+[**Open the story and map**](https://angelospanagiotou.github.io/animal-rescues-london/) · [**Streamlit app**](https://animal-rescues-london.streamlit.app/) · [**ArcGIS Pro maps**](https://animal-rescues-london.streamlit.app/?view=arcgis) · [**Original dataset**](https://data.london.gov.uk/dataset/animal-rescue-incidents-attended-by-lfb-2ogkn)
 
-The live app is on free hosting and can take up to a minute to wake up.
+The Streamlit app is on free hosting and can be slow to start. The first link is a plain web page with the same story and a lighter map.
 
 ## What I found
 
@@ -62,6 +62,7 @@ Population: mid-2025 estimates from the Office for National Statistics, via [cit
 | File | What it does |
 | --- | --- |
 | `app.py` | The page, the filters and the interactive map |
+| `index.html`, `rescues.js` | The web page version, on GitHub Pages |
 | `story.py` | The story and its charts |
 | `arcgis_gallery.py` | The ArcGIS Pro maps view |
 | `clean_data.py` | Makes the CSV from the original workbook |
