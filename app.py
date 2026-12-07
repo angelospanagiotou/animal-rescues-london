@@ -1,4 +1,4 @@
-"""Animal Rescues in London: interactive map and ArcGIS Pro gallery.
+"""Animal Rescues in London: a story, an interactive map and an ArcGIS Pro gallery.
 
 Runs on Streamlit Community Cloud. Uses public London Fire Brigade records.
 """
@@ -12,12 +12,12 @@ import streamlit as st
 
 from arcgis_gallery import show_gallery
 from data_utils import SOURCE, load_csv, prepare_data
+from story import show_story
 
 st.set_page_config(
     page_title="Animal Rescues in London",
     page_icon="🐾",
     layout="wide",
-    initial_sidebar_state="expanded",
 )
 
 # Colours come from .streamlit/config.toml. This only adjusts spacing and the
@@ -32,23 +32,31 @@ st.markdown("""
 .bar-row { display:flex; justify-content:space-between; font-size:.95rem; color:#F4F1EA; }
 .bar { height:8px; margin:5px 0 13px; border-radius:2px; min-width:2px; }
 .dim { opacity:.35; }
+.hero { font-size:clamp(2.2rem,4.6vw,4rem); line-height:1.08; font-weight:700; letter-spacing:-.02em; color:#F4F1EA; margin:2.5rem 0 1rem; text-wrap:balance; }
+.hero span { color:#FFB454; }
+.lead { font-size:1.3rem; line-height:1.5; color:#C3CBD3; margin-bottom:1rem; }
+[data-testid="stHeading"] h2 { margin-top:2.5rem; }
+/* Map credits: required by OpenStreetMap and CARTO, so restyled, not hidden. */
+.mapboxgl-ctrl.mapboxgl-ctrl-attrib, .maplibregl-ctrl.maplibregl-ctrl-attrib { background:rgba(17,24,31,.8) !important; color:#9AA5B1 !important; font-size:11px; }
+.mapboxgl-ctrl-attrib a, .maplibregl-ctrl-attrib a { color:#9AA5B1 !important; }
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown(
     '<div class="page-title">Animal Rescues in London</div>'
-    '<div class="page-sub">Incidents attended by the London Fire Brigade. '
-    'By Angelos Panagiotou.</div>',
+    '<div class="page-sub">By Angelos Panagiotou</div>',
     unsafe_allow_html=True,
 )
 
 # Two views in one app. A link ending in ?view=arcgis opens the second one.
-VIEWS = ["Interactive map", "ArcGIS Pro maps"]
+VIEWS = {"story": "Story and map", "arcgis": "ArcGIS Pro maps"}
+asked = st.query_params.get("view", "story")
 view = st.radio(
-    "View", VIEWS, index=1 if st.query_params.get("view") == "arcgis" else 0,
+    "View", list(VIEWS.values()),
+    index=list(VIEWS).index(asked) if asked in VIEWS else 0,
     horizontal=True, label_visibility="collapsed", key="view",
 )
-if view == "ArcGIS Pro maps":
+if view == VIEWS["arcgis"]:
     show_gallery()
     st.stop()
 
@@ -97,6 +105,12 @@ if not DATAFILE.exists():
     st.stop()
 all_df = get_data(DATAFILE.read_bytes())
 
+show_story(all_df, nice)
+
+# ------------------------------------------------------------ explore the map
+st.divider()
+st.header("Explore the map", anchor="explore-the-map")
+
 first_year, last_year = int(all_df["year"].min()), int(all_df["year"].max())
 last_month = all_df["incident_date"].max().to_period("M")
 
@@ -112,15 +126,17 @@ def reset_filters():
 
 n = st.session_state["reset_count"]
 
-with st.sidebar:
-    animal = st.radio("Animal", ["All animals"] + list(COLORS), key=f"animal_{n}")
+animal = st.radio("Animal", ["All animals"] + list(COLORS), horizontal=True, key=f"animal_{n}")
+year_col, borough_col, reset_col = st.columns([2, 2, 1], gap="large", vertical_alignment="bottom")
+with year_col:
     years = st.slider("Years", first_year, last_year, (2025, 2025), key=f"years_{n}")
+with borough_col:
     boroughs = st.multiselect(
         "Borough", sorted(LONDON_BOROUGHS), format_func=nice,
         placeholder="All boroughs", key=f"boroughs_{n}",
     )
+with reset_col:
     st.button("Reset filters", on_click=reset_filters, use_container_width=True)
-    st.link_button("Original dataset", SOURCE, use_container_width=True)
 
 map_col, side_col = st.columns([2.7, 1], gap="large")
 
@@ -253,3 +269,4 @@ st.caption(
     "Data: London Fire Brigade and Greater London Authority, Open Government Licence v3.0. "
     "Basemap: OpenStreetMap contributors and CARTO."
 )
+st.link_button("Original dataset", SOURCE)
