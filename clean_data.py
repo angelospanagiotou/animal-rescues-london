@@ -33,10 +33,11 @@ df.loc[missing, "Latitude"] = latitude
 #    incident numbers are left out.
 df = df.rename(columns={
     "SpecialServiceTypeCategory": "RescueType",
+    "PropertyCategory": "PlaceType",
     "IncidentNotionalCost(£)": "NotionalCost",
 })
 columns = ["DateTimeOfCall", "CalYear", "AnimalGroupParent", "Borough",
-           "Latitude", "Longitude", "RescueType", "NotionalCost"]
+           "Latitude", "Longitude", "RescueType", "PlaceType", "NotionalCost"]
 df[columns].round({"Latitude": 6, "Longitude": 6}).to_csv(
     "data/animal_rescues.csv", index=False)
 

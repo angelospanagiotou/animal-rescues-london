@@ -200,6 +200,8 @@ with map_box:
         st.pydeck_chart(
             pdk.Deck(
                 layers=[layer],
+                # The mouse wheel scrolls the page. Zoom with the + and - buttons.
+                views=[pdk.View(type="MapView", controller={"scrollZoom": False})],
                 initial_view_state=pdk.ViewState(latitude=51.49, longitude=-0.11, zoom=9.3),
                 map_style="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
                 tooltip=tooltip,
@@ -250,9 +252,9 @@ if by_month.sum() > 0:
     )
     st.plotly_chart(fig, use_container_width=True, theme=None,
                     config={"displayModeBar": False})
-    note = "This chart always shows every month of the chosen years."
+    note = "The month slider doesn't change this chart."
     if years[1] == last_month.year and last_month.month < 12:
-        note += f" The data ends in {last_month.strftime('%B %Y')}."
+        note += f" The data stops in {last_month.strftime('%B %Y')}."
     st.caption(note)
 
 with st.expander("See the records or download them"):
@@ -264,8 +266,8 @@ with st.expander("See the records or download them"):
     )
 
 st.caption(
-    "Each point is one incident, not one animal. Many locations are rounded, so they are "
-    "approximate. More rescues in a borough does not mean animals are at higher risk there. "
+    "Each dot is one call-out, not one animal. More than half of the locations are rounded to "
+    "about 100 metres. "
     "Data: London Fire Brigade and Greater London Authority, Open Government Licence v3.0. "
     "Basemap: OpenStreetMap contributors and CARTO."
 )

@@ -10,39 +10,38 @@ MAPS = [
     (
         "flood_simulation.jpg",
         "Where could heavy rain flood Springfield, Oregon?",
-        "A 3D flood simulation in ArcGIS Pro with terrain, buildings and trees. "
-        "Darker blue means deeper water. The scenario is simplified and is not a real forecast.",
+        "Heavy rain simulated in ArcGIS Pro, on top of terrain, buildings and trees. The darker "
+        "the blue, the deeper the water. It's a simplified exercise, so not a real forecast.",
         "Map data: OpenStreetMap contributors, Microsoft, Esri and others, listed on the image.",
     ),
     (
         "esri_dashboard.png",
-        "The first version of the animal rescues dashboard",
-        "Made in ArcGIS Dashboards. My course licence was ending, so I rebuilt the idea in "
-        "Python. The map here shows all years in the course data, and the charts show 2025. "
-        "The course used a different extract of the data, so its counts are lower than in "
-        "the interactive map.",
+        "Animal rescues, the ArcGIS version",
+        "This is where the project started, in ArcGIS Dashboards. My licence ran until 9 December, "
+        "so I rebuilt it in Python to keep it. The course used a smaller set of the data, which is "
+        "why the 2025 total here is about 1,000 and mine is 1,414. The dots on the map are all "
+        "years, the charts are only 2025.",
         "Data: London Fire Brigade, Greater London Authority. Basemap: Esri and others.",
     ),
     (
         "burlington_3d.jpg",
         "Downtown Burlington, Ontario, in 3D",
-        "I displayed building footprints in 3D, then set up a scene with textured building "
-        "models on satellite imagery and terrain. The building models came with the course.",
+        "I started from flat building outlines and displayed them in 3D. Then I used the textured "
+        "models that came with the course, on satellite imagery and terrain.",
         "Imagery: Esri, Vantor, Airbus DS and others, listed on the image.",
     ),
     (
         "london_tube_foot_traffic.png",
         "Where are the busiest Tube stations?",
-        "Station entries over one week in June. Larger circles mean more people entering. "
-        "I also made the print layout, with legend, scale bar and north arrow.",
+        "People entering each station from 1 to 7 June. King's Cross, Liverpool Street, London "
+        "Bridge and Waterloo are all in the top group. The page layout is mine too.",
         "Basemap: Esri UK, Esri, TomTom, Garmin and others, listed on the map.",
     ),
     (
         "london_population_chart.png",
         "How Haringey's population changed, 1801 to 2021",
-        "Clicking a borough opens a pop-up with its population history. Haringey peaked at "
-        "about 300,000 people in 1931, fell to about 200,000 by 1981 and has grown again "
-        "since 1991. The map and its pop-up are shown side by side here.",
+        "In ArcGIS Pro you click on a borough and get this chart. Haringey had about 300,000 people "
+        "in 1931 and about 200,000 in 1981. It started growing again after 1991.",
         "Population data from the course. Basemap: Esri and others.",
     ),
 ]
@@ -50,8 +49,8 @@ MAPS = [
 
 def show_gallery():
     st.write(
-        "Exercises from the Esri course *The Power of Where: Communicating with Maps* "
-        "(certificate, December 2026). These are images, because the course licence was temporary."
+        "I made these for the Esri course *The Power of Where: Communicating with Maps*, which I "
+        "finished in December 2026. They are images because the licence was only for the course."
     )
     for file, title, text, credit in MAPS:
         # The Tube map is tall, so it gets a narrower column than the others.

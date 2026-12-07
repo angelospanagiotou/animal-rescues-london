@@ -8,18 +8,19 @@ The live app is on free hosting and can take up to a minute to wake up.
 
 ## What I found
 
-- From 2009 to 2019 there were between 539 and 620 rescues a year. In 2025 there were 1,414.
-- Cat rescues went from 269 in 2019 to 871 in 2025. That is 74% of the increase.
-- More than half of the extra cat rescues were from height.
-- Barnet has the most rescues, but not the most per resident.
+- The number was steady until 2019, between 539 and 620 rescues a year. In 2025 it was 1,414.
+- Cats went from 269 in 2019 to 871 in 2025. They are 74% of the increase.
+- Cat rescues went up in every borough except Kingston upon Thames and the City of London.
+- Rescues of cats from height went from 98 to 446. Of those 446, 301 were recorded at a house or a flat.
+- Barnet had the most rescues in 2023 to 2025 but is number 15 of 32 per resident.
 
-The data does not explain why cat rescues went up.
+I don't know why it happened. The records don't cover that.
 
 ## What is in the app
 
 **Story**
 
-A short scroll through the findings above, with charts and two dot maps that compare 2019 and 2025.
+The findings above with charts, and two dot maps that compare 2019 and 2025.
 
 **Interactive map**
 
